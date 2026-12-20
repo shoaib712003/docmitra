@@ -13,7 +13,25 @@ const data=[
 let lang="hi";const $=s=>document.querySelector(s);
 function render(list=data){$("#categories").innerHTML=list.map(d=>`<button class="service" data-id="${d.id}"><span class="ico">${d.icon}</span><b>${d[lang]}</b><small>${d.desc}</small></button>`).join("");$("#count").textContent=`${list.length} ${lang==="hi"?"सेवाएँ":"सेवा"}`;$("#empty").hidden=list.length>0;document.querySelectorAll(".service").forEach(b=>b.onclick=()=>openDetail(b.dataset.id))}
 function openDetail(id){const d=data.find(x=>x.id===id);$("#modalContent").innerHTML=`<span class="eyebrow blue">DOCMITRA GUIDE</span><h2>${d[lang]}</h2><p>${d.desc}</p><h3>${lang==="hi"?"सामान्य चेकलिस्ट":"सामान्य चेकलिस्ट"}</h3><ul class="checklist">${d.check.map(x=>`<li><label><input type="checkbox"> ${x}</label></li>`).join("")}</ul><h3>${lang==="hi"?"आवेदन प्रक्रिया":"अर्ज प्रक्रिया"}</h3><p>${d.steps}</p><div class="notice">यह सामान्य मार्गदर्शन है। अंतिम दस्तावेज़ और प्रक्रिया संबंधित सरकारी विभाग/पोर्टल से सत्यापित करें।</div>`;$("#modal").hidden=false}
-$("#closeModal").onclick=()=>$("#modal").hidden=true;$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").hidden=true};
+const modal = $("#modal");
+const closeBtn = $("#closeModal");
+
+function closePopup() {
+  modal.hidden = true;
+  modal.setAttribute("hidden", "");
+}
+
+closeBtn.addEventListener("click", function(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  closePopup();
+});
+
+modal.addEventListener("click", function(e) {
+  if (e.target === modal) {
+    closePopup();
+  }
+});
 $("#search").oninput=e=>{let q=e.target.value.toLowerCase();render(data.filter(d=>(d.hi+d.mr+d.desc+d.id).toLowerCase().includes(q)))};
 $("#searchClear").onclick=()=>{$("#search").value="";render()};
 $("#langBtn").onclick=()=>{lang=lang==="hi"?"mr":"hi";$("#langBtn").textContent=lang==="hi"?"मराठी":"हिंदी";document.querySelectorAll("[data-hi]").forEach(el=>el.innerHTML=el.dataset[lang]);$("#search").placeholder=lang==="hi"?"दस्तावेज़ खोजें...":"कागदपत्र शोधा...";render()};
